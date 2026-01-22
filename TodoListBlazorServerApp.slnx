@@ -1,3 +1,5 @@
 <Solution>
+  <Project Path="TodoList.Api/TodoList.Api.csproj" Id="cb6698de-b3fa-4d3d-b699-eb4a83eee64c" />
+  <Project Path="TodoList.Model/TodoList.Models.csproj" Id="4abdd49f-d773-4407-a702-c0895eb4ec71" />
   <Project Path="TodoListBlazorServerApp/TodoListBlazorServerApp.csproj" />
 </Solution>

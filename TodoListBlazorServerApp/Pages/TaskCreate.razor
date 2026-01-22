@@ -1,0 +1,55 @@
+﻿@page "/taskCreate"
+@using TodoList.Models
+@using TodoList.Models.Enums
+@using TodoListBlazorServerApp.Services
+
+
+@inject IToastService ToastService
+@inject ITaskApiClient TaskApiClient;
+@inject NavigationManager NavigationManager; // điều hướng ở trong code
+
+<h3>Task Create</h3>
+
+<EditForm Model="Task" OnValidSubmit="SubmitTask">
+    <DataAnnotationsValidator/>
+    @* <ValidationSummary /> *@
+    <div class="mb-3">
+        <label for="Name" class="form-label">Name</label>
+        <InputText id="Name" class="form-control" @bind-Value="Task.Name"></InputText>
+        <ValidationMessage For="@(() => Task.Name)" />
+        <small id="nameHelp" class="form-text text-muted">Please enter task title here</small>
+    </div>
+
+    <div class="mb-3">
+        <label for="Priority" class="form-label">Priority</label>
+        <InputSelect id="Priority" class="form-select" @bind-Value="Task.Priority">
+            <option>Select a priority</option>
+            @foreach (string item in Enum.GetNames(typeof(Priority)))
+            {
+                <option value="@item">@item</option>
+            }
+        </InputSelect>
+        <ValidationMessage For="@(() => Task.Priority)" />
+        <small id="priorityHelp" class="form-text text-muted">Please select priority level</small>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Submit</button>
+</EditForm>
+
+@code {
+    private TaskCreateRequest Task = new TaskCreateRequest();
+
+    private async Task SubmitTask(EditContext context)
+    {
+        var result = await TaskApiClient.CreateTask(Task);
+        if (result)
+        {
+            ToastService.ShowSuccess($"{Task.Name} has been created successfully.");
+            NavigationManager.NavigateTo("/taskList");
+        }
+        else
+        {
+            ToastService.ShowError($"An error occurred in progress. Please contact to administrator.");
+        }
+    }
+}

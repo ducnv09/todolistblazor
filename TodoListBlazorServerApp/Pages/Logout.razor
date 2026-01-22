@@ -1,0 +1,13 @@
+﻿@page "/logout"
+@using TodoListBlazorServerApp.Services
+
+@inject IAuthService AuthService
+@inject NavigationManager Navigation
+
+@code {
+    protected async override Task OnInitializedAsync()
+    {
+        await AuthService.Logout();
+        Navigation.NavigateTo("login"); // Dùng biến 'Navigation' đã khai báo ở trên
+    }
+}

@@ -1,0 +1,53 @@
+﻿@page "/taskDetails/{TaskId}"
+@using TodoListBlazorServerApp.Components
+@using TodoListBlazorServerApp.Services;
+@using TodoList.Models
+
+
+@inject ITaskApiClient TaskApiClient;
+
+@if (Task == null)
+{
+    <LoadingIndicator></LoadingIndicator>
+}
+else
+{
+    <h3>Task @Task.Name</h3>
+    <table class="table">
+        <tr>
+            <td>Name</td>
+            <td>@Task.Name</td>
+        </tr>
+        <tr>
+            <td>Assignee</td>
+            <td>@Task.AssigneeName</td>
+        </tr>
+        <tr>
+            <td>Create Date</td>
+            <td>@Task.CreatedDate</td>
+        </tr>
+        <tr>
+            <td>Priority</td>
+            <td><PriorityLabel Priority="@Task.Priority"></PriorityLabel></td>
+        </tr>
+        <tr>
+            <td>Status</td>
+            <td><StatusLabel Status="@Task.Status"></StatusLabel></td>
+        </tr>
+    </table>
+}
+
+@code {
+
+    //bắt id từ url
+    [Parameter]
+    public string TaskId { get; set; }
+
+    public TaskDto Task { get; set; }
+
+    protected async override Task OnInitializedAsync()
+    {
+        Task = await TaskApiClient.GetTaskDetail(TaskId);
+    }
+}
+
