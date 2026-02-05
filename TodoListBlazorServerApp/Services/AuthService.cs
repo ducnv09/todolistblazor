@@ -24,8 +24,10 @@ namespace TodoListBlazorServerApp.Services
 
         public async Task<LoginResponse> Login(LoginRequest loginRequest)
         {
+            // 1. Gửi request đến API
             var result = await _httpClient.PostAsJsonAsync("/api/login", loginRequest);
             var content = await result.Content.ReadAsStringAsync();
+            // 2. Đọc response
             var loginResponse = JsonSerializer.Deserialize<LoginResponse>(content, new JsonSerializerOptions()
             {
                 PropertyNameCaseInsensitive = true
@@ -36,8 +38,13 @@ namespace TodoListBlazorServerApp.Services
                 return loginResponse;
             }
 
+            // 3. ✅ Lưu Token vào LocalStorage của browser
             await _localStorage.SetItemAsync("authToken", loginResponse.Token);
+
+            // 4. ✅ Báo cho Blazor biết user đã đăng nhập
             ((ApiAuthenticationStateProvider)_authenticationStateProvider).MarkUserAsAuthenticated(loginRequest.UserName);
+
+            // 5. ✅ Gán Token vào HttpClient header cho các request sau
             _httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", loginResponse.Token);
             return loginResponse;
         }
@@ -46,6 +53,7 @@ namespace TodoListBlazorServerApp.Services
         {
             await _localStorage.RemoveItemAsync("authToken");
             ((ApiAuthenticationStateProvider)_authenticationStateProvider).MarkUserAsLoggedOut();
+            // Xóa Authorization header
             _httpClient.DefaultRequestHeaders.Authorization = null;
         }
     }
